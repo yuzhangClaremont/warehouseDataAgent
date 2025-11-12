@@ -53,6 +53,7 @@ class SQLRAGQuery:
         texts = [example['full_text'] for example in self.examples]
         
         # 构建 TF-IDF 向量
+        # texts = ["查询描述1 SQL代码1", "查询描述2 SQL代码2", ...]
         self.tfidf_matrix = self.vectorizer.fit_transform(texts)
     
     def find_best_match(self, query: str, top_k: int = 3) -> List[Tuple[Dict[str, str], float]]:
