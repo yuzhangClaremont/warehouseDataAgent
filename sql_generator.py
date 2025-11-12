@@ -8,6 +8,7 @@ import json
 import sqlparse
 from config import Config
 from mode_client import DatabaseSchema
+from sql_rag import SQLRAGQuery
 
 class DeepSeekChatModel(BaseChatModel):
     """DeepSeek 聊天模型"""
@@ -91,6 +92,9 @@ class SQLGenerator:
             temperature=0
         )
         
+        # 初始化 RAG 查询器
+        self.rag_query = SQLRAGQuery()
+        
         # 系统提示词
         self.system_prompt = """
 你是一个专业的 SQL 查询生成专家。你的任务是将自然语言查询转换为准确、高效的 SQL 查询语句。
@@ -119,6 +123,16 @@ class SQLGenerator:
         Returns:
             SQL 查询语句
         """
+        # 首先尝试使用 RAG 系统匹配示例 SQL
+        rag_sql = self.rag_query.generate_sql_from_rag(natural_language_query)
+        
+        if rag_sql:
+            print(f"✅ 使用 RAG 匹配到相似查询，相似度较高")
+            return rag_sql
+        
+        # 如果没有匹配到合适的示例，使用 LLM 生成 SQL
+        print(f"⚠️  RAG 未匹配到合适示例，使用 LLM 生成 SQL")
+        
         # 获取数据库模式信息
         schema_info = DatabaseSchema.get_schema_info()
         
