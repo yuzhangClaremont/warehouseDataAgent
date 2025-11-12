@@ -1,18 +1,94 @@
-from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
-from typing import Dict, List, Optional
+from langchain_core.language_models import BaseChatModel
+from langchain_core.callbacks.manager import CallbackManagerForLLMRun
+from langchain_core.outputs import ChatGeneration, ChatResult
+from typing import Dict, List, Optional, Any
+import requests
+import json
 import sqlparse
 from config import Config
 from mode_client import DatabaseSchema
+
+class DeepSeekChatModel(BaseChatModel):
+    """DeepSeek 聊天模型"""
+    
+    model_name: str = "deepseek-chat"
+    api_key: str
+    base_url: str = "https://api.deepseek.com"
+    temperature: float = 0
+    
+    def _generate(
+        self,
+        messages: List[Dict[str, Any]],
+        stop: Optional[List[str]] = None,
+        run_manager: Optional[CallbackManagerForLLMRun] = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        """生成聊天结果"""
+        
+        # 转换 LangChain 消息格式为 DeepSeek API 格式
+        api_messages = []
+        for message in messages:
+            if hasattr(message, 'type'):
+                # LangChain 消息对象
+                api_messages.append({
+                    "role": message.type if message.type != 'human' else 'user',
+                    "content": message.content
+                })
+            else:
+                # 字典格式消息
+                api_messages.append(message)
+        
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
+        }
+        
+        payload = {
+            "model": self.model_name,
+            "messages": api_messages,
+            "temperature": self.temperature,
+            "stream": False
+        }
+        
+        if stop:
+            payload["stop"] = stop
+        
+        response = requests.post(
+            f"{self.base_url}/chat/completions",
+            headers=headers,
+            json=payload,
+            timeout=60
+        )
+        
+        if response.status_code != 200:
+            raise Exception(f"DeepSeek API 错误: {response.status_code} - {response.text}")
+        
+        result = response.json()
+        
+        # 提取回复内容
+        content = result["choices"][0]["message"]["content"]
+        
+        # 创建 ChatGeneration 对象
+        generation = ChatGeneration(
+            message=HumanMessage(content=content)
+        )
+        
+        return ChatResult(generations=[generation])
+    
+    @property
+    def _llm_type(self) -> str:
+        return "deepseek"
 
 class SQLGenerator:
     """SQL 查询生成器"""
     
     def __init__(self):
-        self.llm = ChatOpenAI(
-            model="gpt-3.5-turbo",
-            temperature=0,
-            openai_api_key=Config.OPENAI_API_KEY
+        self.llm = DeepSeekChatModel(
+            model_name=Config.DEEPSEEK_MODEL,
+            api_key=Config.DEEPSEEK_API_KEY,
+            base_url=Config.DEEPSEEK_API_BASE,
+            temperature=0
         )
         
         # 系统提示词

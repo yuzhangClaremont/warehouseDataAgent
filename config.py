@@ -6,8 +6,10 @@ load_dotenv()
 class Config:
     """应用配置类"""
     
-    # OpenAI 配置
-    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+    # DeepSeek API 配置
+    DEEPSEEK_API_KEY = os.getenv('DEEPSEEK_API_KEY')
+    DEEPSEEK_API_BASE = os.getenv('DEEPSEEK_API_BASE', 'https://api.deepseek.com')
+    DEEPSEEK_MODEL = os.getenv('DEEPSEEK_MODEL', 'deepseek-chat')
     
     # Mode API 配置
     MODE_API_TOKEN = os.getenv('MODE_API_TOKEN')
@@ -29,8 +31,8 @@ class Config:
         """验证配置是否完整"""
         missing_configs = []
         
-        if not cls.OPENAI_API_KEY:
-            missing_configs.append("OPENAI_API_KEY")
+        if not cls.DEEPSEEK_API_KEY:
+            missing_configs.append("DEEPSEEK_API_KEY")
         
         if not cls.MODE_API_TOKEN:
             missing_configs.append("MODE_API_TOKEN")

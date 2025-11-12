@@ -1,6 +1,6 @@
 # 仓库管理 CLI Agent
 
-一个基于 Python、LangChain 和 LangGraph 的智能仓库管理命令行工具，让仓库工作人员能够使用自然语言查询数据并生成专业的 PDF 报告。
+一个基于 Python、LangChain 和 LangGraph 的智能仓库管理命令行工具，使用 DeepSeek API 让仓库工作人员能够使用自然语言查询数据并生成专业的 PDF 报告。
 
 ## 功能特性
 
@@ -40,8 +40,10 @@ cp .env.example .env
 编辑 `.env` 文件，设置以下配置：
 
 ```env
-# OpenAI API 配置
-OPENAI_API_KEY=your_openai_api_key_here
+# DeepSeek API 配置
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
+DEEPSEEK_API_BASE=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-chat
 
 # Mode API 配置
 MODE_API_TOKEN=your_mode_api_token_here
@@ -157,7 +159,9 @@ warehouseDataAgent/
 
 ### 必需配置
 
-- `OPENAI_API_KEY`: OpenAI API 密钥，用于自然语言处理
+- `DEEPSEEK_API_KEY`: DeepSeek API 密钥，用于自然语言处理
+- `DEEPSEEK_API_BASE`: DeepSeek API 服务地址（默认：https://api.deepseek.com）
+- `DEEPSEEK_MODEL`: DeepSeek 模型名称（默认：deepseek-chat）
 - `MODE_API_TOKEN`: Mode API 访问令牌，用于数据查询
 - `MODE_API_HOST`: Mode API 服务地址
 

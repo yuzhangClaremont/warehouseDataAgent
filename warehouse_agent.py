@@ -1,9 +1,8 @@
 from langgraph.graph import StateGraph
-from langchain_openai import ChatOpenAI
 from typing import Dict, Any, List
 import json
 from config import Config
-from sql_generator import SQLGenerator
+from sql_generator import SQLGenerator, DeepSeekChatModel
 from mode_client import ModeAPIClient
 from pdf_reporter import PDFReporter
 
@@ -12,10 +11,11 @@ class WarehouseAgent:
     
     def __init__(self):
         # 初始化组件
-        self.llm = ChatOpenAI(
-            model="gpt-3.5-turbo",
-            temperature=0,
-            openai_api_key=Config.OPENAI_API_KEY
+        self.llm = DeepSeekChatModel(
+            model_name=Config.DEEPSEEK_MODEL,
+            api_key=Config.DEEPSEEK_API_KEY,
+            base_url=Config.DEEPSEEK_API_BASE,
+            temperature=0
         )
         
         self.sql_generator = SQLGenerator()
